@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-12">
+    <div class="bg-white rounded-3xl shadow-2xl p-12 border border-gray-100">
+        <!-- Dynamic Header -->
+        <div class="flex items-center mb-12">
+            <div class="p-4 bg-indigo-100 rounded-3xl mr-6">
+                <span class="text-3xl">{{ '✏️' if property else '📡' }}</span>
+            </div>
+            {% if property %}
+
+ 
+
+            <div>
+                <h2 class="text-4xl font-bold text-emerald-600 mb-2">Edit Property</h2>
+                <p class="text-xl text-gray-600">Update {{ property.title }}</p>
+            </div>
+            {% else %}
+            <h2 class="text-4xl font-bold text-gray-900 mb-2">Add New Property</h2>
+            <p class="text-xl text-gray-600">Complete all details for live listing</p>
+            {% endif %}
+        </div>
+        
+
+        <form method="POST" enctype="multipart/form-data" id="propertyForm">
+            {% if property %}
+            <input type="hidden" name="property_id" value="{{ property.id }}">
+            {% endif %}
+
+            <!-- A. Property Details -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold text-gray-800 mb-8 flex items-center">
+                    🏠 Property Details
+                    <span class="ml-4 px-3 py-1 bg-indigo-100 text-indigo-800 text-sm font-bold rounded-full">Required</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- ✅ TITLE FIELD (REQUIRED BY BACKEND) -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Property Title *</label>
+                        <input type="text" name="title" required 
+                               value="{{ property.title if property else '' }}"
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-indigo-200 focus:border-indigo-500 transition-all text-lg" 
+                               placeholder="Luxury 3-Bedroom Apartment">
+                    </div>
+                    <!-- ✅ LOCATION SUMMARY (REQUIRED BY BACKEND) -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Location Summary *</label>
+                        <input type="text" name="location" required 
+                               value="{{ property.location if property else '' }}"
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-indigo-200 focus:border-indigo-500 transition-all text-lg" 
+                               placeholder="Lekki Phase 1, Lagos">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Property Type *</label>
+                        <select name="property_type" required class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-indigo-200 focus:border-indigo-500 transition-all text-lg">
+                            <option value="">Select Type</option>
+                            <option value="Flat" {% if property and property.property_type == 'Flat' %}selected{% endif %}>Flat</option>
+                            <option value="Self-contain" {% if property and property.property_type == 'Self-contain' %}selected{% endif %}>Self-contain</option>
+                            <option value="Duplex" {% if property and property.property_type == 'Duplex' %}selected{% endif %}>Duplex</option>
+                            <option value="Bungalow" {% if property and property.property_type == 'Bungalow' %}selected{% endif %}>Bungalow</option>
+                            <option value="Studio" {% if property and property.property_type == 'Studio' %}selected{% endif %}>Studio</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Bedrooms</label>
+                        <input type="number" name="bedrooms" min="0" max="99" 
+                               value="{{ property.bedrooms if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Sitting Rooms</label>
+                        <input type="number" name="sitting_rooms" min="0" max="99" 
+                               value="{{ property.sitting_rooms if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Toilets</label>
+                        <input type="number" name="toilets" min="0" max="99" 
+                               value="{{ property.toilets if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Total Rooms</label>
+                        <input type="number" name="total_rooms" min="0" max="99" 
+                               value="{{ property.total_rooms if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Floor Level</label>
+                        <select name="floor_level" class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-indigo-200 focus:border-indigo-500 transition-all text-lg">
+                            <option value="">Select Floor</option>
+                            <option value="1st" {% if property and property.floor_level == '1st' %}selected{% endif %}>1st</option>
+                            <option value="2nd" {% if property and property.floor_level == '2nd' %}selected{% endif %}>2nd</option>
+                            <option value="3rd" {% if property and property.floor_level == '3rd' %}selected{% endif %}>3rd</option>
+                            <option value="4th" {% if property and property.floor_level == '4th' %}selected{% endif %}>4th</option>
+                            <option value="5th" {% if property and property.floor_level == '5th' %}selected{% endif %}>5th</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <label class="block text-sm font-bold text-gray-700 mb-3">Description</label>
+                    <textarea name="description" rows="4" class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all text-lg">{{ property.description if property else '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- B. Location Details -->
+            <div class="mb-12 p-8 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl">
+                <h3 class="text-2xl font-bold text-gray-800 mb-8">📍 Location Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">House Number *</label>
+                        <input type="text" name="house_number" maxlength="10" required
+                               value="{{ property.house_number if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Street *</label>
+                        <input type="text" name="street" maxlength="100" required
+                               value="{{ property.street if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Community *</label>
+                        <input type="text" name="community" maxlength="100" required
+                               value="{{ property.community if property else '' }}" 
+                               class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+                    </div>
+                    <div>
+                        <div>
+    <label class="block text-sm font-bold text-gray-700 mb-3">Local Government *</label>
+    <select name="local_government" required
+            class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+        {% set edo_lgas = [
+            'Akoko-Edo','Egor','Esan Central','Esan North-East','Esan South-East',
+            'Esan West','Etsako Central','Etsako East','Etsako West','Igueben',
+            'Ikpoba-Okha','Oredo','Orhionmwon','Ovia North-East','Ovia South-West',
+            'Owan East','Owan West','Uhunmwonde'
+        ] %}
+        <option value="">Select LGA</option>
+        {% for lga in edo_lgas %}
+            <option value="{{ lga }}" {% if property and property.local_government == lga %}selected{% endif %}>{{ lga }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+                    </div>
+                    <div class="lg:col-span-2">
+                        <div class="lg:col-span-2">
+    <label class="block text-sm font-bold text-gray-700 mb-3">State *</label>
+    <input type="text" name="state" maxlength="50" required
+           value="{{ property.state if property else 'Edo' }}" 
+           readonly
+           class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+</div>
+
+                                       </div>
+                </div>
+            </div>
+
+           <!-- C. Pricing - REPLACE ENTIRE SECTION -->
+<div class="mb-12">
+    <h3 class="text-2xl font-bold text-gray-800 mb-6">💰 Pricing</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-3">Price (₦/month) *</label>
+            <input type="number" name="price" step="1000" min="0" required
+                   value="{{ property.price if property else '' }}" 
+                   class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg"
+                   placeholder="500000">
+        </div>
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-3">Amount (₦) *</label>
+            <input type="number" name="amount" step="0.01" min="0" required
+                   value="{{ property.amount if property else '' }}" 
+                   class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-gray-700 mb-3">Rent Duration *</label>
+            <select name="rent_duration" required class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+                <option value="">Select Duration</option>
+                <option value="Year" {% if property and property.rent_duration == 'Year' %}selected{% endif %}>Year</option>
+                <option value="Month" {% if property and property.rent_duration == 'Month' %}selected{% endif %}>Month</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+
+            <!-- D. Features -->
+            {% set features = [
+    'parking_space', 'running_water', 'electricity_supply', 'water_heater',
+    'air_conditioning', 'kitchen_cabinet', 'wardrobe', 'balcony',
+    'fenced_compound', 'security_guard', 'generator', 'solar_power', 'internet_ready'
+] %}
+
+{% for feature in features %}
+<label class="flex items-center p-4 border-2 border-gray-200 rounded-xl 
+              hover:border-indigo-300 hover:bg-indigo-50 transition-all cursor-pointer group">
+    
+    <input type="checkbox"
+           name="{{ feature }}"
+           value="Y"
+           {% if property and (property|attr(feature)) == 'Y' %}checked{% endif %}
+           class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500">
+
+    <span class="ml-3 text-sm font-medium text-gray-700 group-hover:text-indigo-700">
+        {{ feature.replace('_', ' ').title() }}
+    </span>
+</label>
+{% endfor %}
+
+
+            <!-- E. Condition & Furnishing -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">🏗️ Condition & Furnishing</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Condition</label>
+                        <select name="apartment_condition" class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all text-lg">
+                            <option value="">Select Condition</option>
+                            <option value="New" {% if property and property.apartment_condition == 'New' %}selected{% endif %}>New</option>
+                            <option value="Fair" {% if property and property.apartment_condition == 'Fair' %}selected{% endif %}>Fair</option>
+                            <option value="Renovated" {% if property and property.apartment_condition == 'Renovated' %}selected{% endif %}>Renovated</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Furnishing</label>
+                        <select name="furnishing_status" class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all text-lg">
+                            <option value="">Select Status</option>
+                            <option value="Furnished" {% if property and property.furnishing_status == 'Furnished' %}selected{% endif %}>Furnished</option>
+                            <option value="Semi" {% if property and property.furnishing_status == 'Semi' %}selected{% endif %}>Semi</option>
+                            <option value="Unfurnished" {% if property and property.furnishing_status == 'Unfurnished' %}selected{% endif %}>Unfurnished</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- F. Rules & Preferences -->
+            <div class="mb-12 p-8 bg-gradient-to-r from-rose-50 to-pink-50 rounded-3xl">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">⚖️ Rules & Preferences</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl">
+                    <label class="flex items-center p-6 border-2 border-rose-200 rounded-2xl hover:border-rose-300 hover:bg-rose-100 transition-all cursor-pointer">
+                        <input type="checkbox" name="pets_allowed" value="Y" 
+                               {% if property and property.pets_allowed == 'Y' %}checked{% endif %}
+                               class="w-6 h-6 text-rose-600 rounded focus:ring-rose-500">
+                        <span class="ml-4 text-lg font-bold text-gray-800">🐕 Pets Allowed</span>
+                    </label>
+                    <label class="flex items-center p-6 border-2 border-rose-200 rounded-2xl hover:border-rose-300 hover:bg-rose-100 transition-all cursor-pointer">
+                        <input type="checkbox" name="smoking_allowed" value="Y" 
+                               {% if property and property.smoking_allowed == 'Y' %}checked{% endif %}
+                               class="w-6 h-6 text-rose-600 rounded focus:ring-rose-500">
+                        <span class="ml-4 text-lg font-bold text-gray-800">🚭 Smoking Allowed</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 🔥 VIDEO SECTION (Preserved from original) -->
+            {% if property and property.video and property.video_duration > 0 %}
+            <div id="existing-video-section" class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-8 mb-8">
+                <h3 class="text-2xl font-bold text-emerald-800 mb-4 flex items-center">
+                    🎥 Current Property Tour ({{ property.video_duration }}s)
+                    <span class="ml-4 px-3 py-1 bg-emerald-200 text-emerald-800 text-sm font-bold rounded-full">LIVE ON DASHBOARD</span>
+                </h3>
+                <div class="relative mb-6">
+                    <video src="{{ property.video }}" 
+                           class="w-full max-h-96 rounded-2xl shadow-2xl object-cover" 
+                           controls playsinline preload="metadata">
+                        Your browser doesn't support video
+                    </video>
+                </div>
+                <div class="flex gap-4">
+                    <button type="button" id="keep-video" class="flex-1 bg-emerald-500 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:bg-emerald-600 transition-all">
+                        ✅ Keep This Video
+                    </button>
+                    <button type="button" id="replace-video" class="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:from-orange-600 hover:to-yellow-600 transition-all">
+                        🔄 Replace Video
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- VIDEO RECORDER (Hidden if existing video) -->
+            <div id="recorder-section" class="{% if property and property.video %}hidden{% endif %} bg-white/80 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-gray-200 mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">📹 Record Property Tour (90s max)</h3>
+                
+                <div class="grid md:grid-cols-2 gap-8 items-start">
+                    <!-- Camera Preview -->
+                    <div class="space-y-4">
+                        <div class="relative">
+                            <video id="preview" class="w-full h-80 rounded-2xl bg-gray-900 object-cover shadow-2xl" autoplay muted playsinline></video>
+                            <div id="recording-indicator" class="absolute top-4 right-4 hidden bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse shadow-lg border-2 border-white">
+                                🎥 RECORDING...
+                            </div>
+                            <div id="timer" class="absolute bottom-4 left-4 bg-black/70 text-white px-4 py-2 rounded-full text-lg font-bold hidden">00:00</div>
+                        </div>
+                        
+                        <!-- Recording Controls -->
+                        <div id="recording-controls" class="flex gap-4 justify-center">
+                            <button type="button" id="start-record" class="flex-1 bg-gradient-to-r from-red-500 to-red-600 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:from-red-600 hover:to-red-700 transition-all transform hover:scale-105">
+                                🔴 Start Recording
+                            </button>
+                        </div>
+                        <div id="pause-controls" class="flex gap-4 justify-center hidden">
+                            <button type="button" id="pause-record" class="flex-1 bg-yellow-500 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:bg-yellow-600 transition-all">
+                                ⏸️ Pause
+                            </button>
+                            <button type="button" id="resume-record" class="flex-1 bg-green-500 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:bg-green-600 transition-all hidden">
+                                ▶️ Resume
+                            </button>
+                            <button type="button" id="stop-record" class="flex-1 bg-gradient-to-r from-gray-600 to-gray-700 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl hover:from-gray-700 hover:to-gray-800 transition-all transform hover:scale-105">
+                                ⏹️ Stop Recording
+                            </button>
+                        </div>
+                        
+                        <!-- Recorded Video -->
+                        <div id="recorded-section" class="hidden">
+                            <video id="recorded-video" class="w-full h-48 rounded-2xl bg-gray-900 object-cover shadow-xl" controls playsinline></video>
+                            <div class="flex gap-3 mt-4">
+                                <button type="button" id="re-record" class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white py-3 px-6 rounded-xl font-bold shadow-lg hover:shadow-xl hover:from-blue-600 hover:to-blue-700 transition-all">
+                                    🔄 Re-record
+                                </button>
+                                <button type="button" id="use-recording" class="flex-1 bg-gradient-to-r from-emerald-500 to-green-600 text-white py-3 px-6 rounded-xl font-bold shadow-lg hover:shadow-xl hover:from-emerald-600 hover:to-green-700 transition-all">
+                                    ✅ Use This Video
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden video input -->
+                    <input type="hidden" name="video_data" id="videoData">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white py-8 px-12 rounded-3xl font-bold text-2xl shadow-2xl hover:shadow-3xl hover:-translate-y-2 transition-all group {% if property and property.video %}enabled{% else %}disabled:opacity-50 disabled:cursor-not-allowed{% endif %}">
+                <span class="group-hover:scale-105 transition-transform">
+                    {% if property %}✏️ Update Property{% else %}🚀 List Property Now{% endif %}
+                </span>
+            </button>
+        </form>
+    </div>
+</div>
+           <!-- 🔥 BACK TO DASHBOARD BUTTON -->
+<div class="flex justify-between items-center mb-6 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-3xl">
+    <a href="{{ url_for('admin_dashboard', tab='properties') }}" 
+       class="flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-xl shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all group">
+        ← Back to Properties
+        <svg class="w-6 h-6 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+    </a>
+</div>
+
+<script>
+let mediaRecorder = null;
+let recordedChunks = [];
+let stream = null;
+let recordingTimer = null;
+let seconds = 0;
+let recordedBlob = null;
+let isVideoReady = false;
+let isRecordingPaused = false;
+
+let hasExistingVideo = {% if property and property.video and property.video_duration > 0 %}true{% else %}false{% endif %};
+
+// Initialize camera
+async function initCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, 
+            audio: true 
+        });
+        document.getElementById('preview').srcObject = stream;
+        console.log('✅ Camera initialized');
+    } catch(err) {
+        console.error('Camera error:', err);
+        if (!hasExistingVideo) {
+            alert('Camera access denied: ' + err.name + '\nClick camera icon in address bar → Allow');
+        }
+    }
+}
+
+// Existing video controls
+if (hasExistingVideo) {
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('videoData').value = '{{ property.video }}';
+    
+    document.getElementById('keep-video')?.addEventListener('click', () => {
+        document.getElementById('submitBtn').disabled = false;
+        alert('✅ Keeping existing video - ready to update!');
+    });
+    
+    document.getElementById('replace-video')?.addEventListener('click', () => {
+        document.getElementById('existing-video-section').style.display = 'none';
+        document.getElementById('recorder-section').classList.remove('hidden');
+        document.getElementById('submitBtn').disabled = true;
+        alert('📹 Record new video below to replace current tour!');
+    });
+}
+
+// Start recording
+document.getElementById('start-record').addEventListener('click', () => {
+    recordedChunks = [];
+    isRecordingPaused = false;
+    mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+    
+    mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) recordedChunks.push(event.data);
+    };
+    
+    mediaRecorder.onstop = () => {
+        recordedBlob = new Blob(recordedChunks, { type: 'video/webm' });
+        document.getElementById('recorded-video').src = URL.createObjectURL(recordedBlob);
+        document.getElementById('recorded-section').classList.remove('hidden');
+        document.getElementById('pause-controls').classList.add('hidden');
+        document.getElementById('recording-indicator').classList.add('hidden');
+        if (recordingTimer) clearInterval(recordingTimer);
+        console.log('✅ Recording stopped');
+    };
+    
+    mediaRecorder.start(100);
+    document.getElementById('recording-controls').classList.add('hidden');
+    document.getElementById('pause-controls').classList.remove('hidden');
+    document.getElementById('recording-indicator').classList.remove('hidden');
+    
+    seconds = 0;
+    document.getElementById('timer').classList.remove('hidden');
+    recordingTimer = setInterval(() => {
+        if (!isRecordingPaused) {
+            seconds++;
+        }
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        document.getElementById('timer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        
+        if (seconds >= 90) {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            clearInterval(recordingTimer);
+            document.getElementById('timer').classList.add('hidden');
+            alert('⏱️ 90s max reached!');
+        }
+    }, 1000);
+});
+
+// Pause recording
+document.getElementById('pause-record').addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.pause();
+        isRecordingPaused = true;
+        document.getElementById('resume-record').classList.remove('hidden');
+    }
+});
+
+// Resume recording
+document.getElementById('resume-record').addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'paused') {
+        mediaRecorder.resume();
+        isRecordingPaused = false;
+        document.getElementById('resume-record').classList.add('hidden');
+    }
+});
+
+// Stop recording
+document.getElementById('stop-record').addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+    }
+    if (recordingTimer) clearInterval(recordingTimer);
+    document.getElementById('timer').classList.add('hidden');
+});
+
+document.getElementById('use-recording').addEventListener('click', () => {
+    if (!recordedBlob) return alert('❌ No video recorded!');
+    
+    const reader = new FileReader();
+    reader.onload = () => {
+        document.getElementById('videoData').value = reader.result;
+        document.getElementById('submitBtn').disabled = false;
+        alert('✅ New video ready!');
+    };
+    reader.readAsDataURL(recordedBlob);
+});
+
+document.getElementById('re-record').addEventListener('click', () => {
+    recordedChunks = [];
+    document.getElementById('videoData').value = '';
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('recorded-section').classList.add('hidden');
+    document.getElementById('recording-controls').classList.remove('hidden');
+    seconds = 0;
+    isRecordingPaused = false;
+    if (stream) document.getElementById('preview').srcObject = stream;
+});
+
+// Initialize
+initCamera();
+</script>
+{% endblock %}

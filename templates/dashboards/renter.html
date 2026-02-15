@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PropRent Renter Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        function previewVideo(videoData) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 max-w-4xl mx-4 max-h-screen overflow-auto relative">
+                    <!-- ✅ PERFECT CLOSE BUTTON -->
+                    <button onclick="this.parentElement.parentElement.remove(); event.stopPropagation();" 
+                            class="absolute top-4 right-4 w-12 h-12 bg-white/90 hover:bg-white rounded-2xl flex items-center justify-center shadow-2xl hover:shadow-3xl transition-all duration-200 text-gray-700 hover:text-red-600 text-2xl font-bold z-10">
+                        ✕
+                    </button>
+                    <video src="${videoData}" controls class="w-full rounded-2xl" autoplay style="max-height: 70vh;"></video>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function confirmDelete(propertyName) {
+            return confirm(`Delete "${propertyName}"? This cannot be undone!`);
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+        <!-- Profile Header -->
+        <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 mb-12">
+            <div class="flex flex-wrap items-center justify-between gap-6 mb-8">
+                <div>
+                    <h1 class="text-4xl font-bold text-gray-900 mb-2">🏠 PropRent</h1>
+                    <p class="text-lg text-gray-600">Renter's Profile & Contact Settings</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-2xl font-bold text-gray-900 mb-1">{{ current_user.name or current_user.email }}</div>
+                    <div class="text-sm text-gray-600 mb-2 flex items-center">
+                        {{ current_user.role }}
+                        <span class="ml-2 font-mono">Exp: 
+                            {% if current_user.subscription_expiry %}
+                                {{ current_user.subscription_expiry.strftime('%m/%d/%Y') }}
+                            {% else %}
+                                Expired
+                            {% endif %}
+                        </span>
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="text-red-600 hover:text-red-800 font-bold text-sm">[Logout]</a>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+                
+                {% if current_user.is_subscribed() %}
+                <a href="{{ url_for('add_property') }}" 
+                   class="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-all shadow-lg">
+                    ➕ Add Property
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if current_user.subscription_status != 'Active' %}
+        <!-- Subscription Required Screen -->
+        <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-12 text-center max-w-2xl mx-auto">
+            <div class="text-6xl mb-8">🔒</div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Subscription Required</h2>
+            <p class="text-xl text-gray-600 mb-12">Unlock full access to the PropRent platform.</p>
+            
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 border-4 border-dashed border-indigo-200 rounded-3xl p-8 mb-8">
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">Monthly Plan</h3>
+                <div class="text-4xl font-bold text-indigo-600 mb-6">₦ 10,000</div>
+                <div class="grid md:grid-cols-2 gap-4 mb-8 text-left">
+                    <div>
+                        <div class="flex items-center mb-2"><div class="w-2 h-2 bg-emerald-500 rounded-full mr-3"></div><span class="font-medium">List properties</span></div>
+                        <div class="flex items-center"><div class="w-2 h-2 bg-emerald-500 rounded-full mr-3"></div><span class="font-medium">High visibility listings</span></div>
+                    </div>
+                    <div>
+                        <div class="flex items-center"><div class="w-2 h-2 bg-emerald-500 rounded-full mr-3"></div><span class="font-medium">30 Days validity</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="POST" action="{{ url_for('subscribe') }}" class="inline-block">
+                <button type="submit" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-12 py-6 rounded-3xl font-bold text-xl shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all duration-300">
+                    Pay ₦ 10,000
+                </button>
+            </form>
+            <p class="mt-6 text-sm text-gray-500 italic">This is a simulation. No actual money will be charged.</p>
+        </div>
+        {% else %}
+        <!-- My Listings -->
+        <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                📋 My Listings
+                <span class="ml-4 text-xl text-gray-500">({{ properties|length }})</span>
+            </h2>
+
+            {% if properties %}
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for property in properties %}
+                <div class="border border-gray-200 rounded-2xl p-8 hover:shadow-xl hover:border-gray-300 transition-all group relative overflow-hidden h-full">
+                    <!-- Video thumbnail with preview -->
+                    {% if property.video %}
+                    <div class="w-full h-48 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl mb-6 relative overflow-hidden group-hover:scale-105 transition-transform duration-300 cursor-pointer" onclick="previewVideo('{{ property.video }}')">
+                        <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                            <span class="text-white text-4xl font-bold">▶️</span>
+                        </div>
+                        <div class="absolute bottom-3 right-3 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            LIVE
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="w-full h-48 bg-gradient-to-br from-gray-200 to-gray-300 rounded-xl mb-6 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                        <span class="text-gray-500 text-4xl">📷</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Property Info -->
+                    <div class="space-y-3 mb-6">
+                        <h3 class="font-bold text-xl text-gray-900 line-clamp-1">{{ property.title }}</h3>
+                        <p class="text-base text-gray-600 line-clamp-1">{{ property.location }}</p>
+                        <div class="text-2xl font-bold text-emerald-600">₦{{ "{:,.0f}".format(property.price) }}/mo</div>
+                    </div>
+                    
+                    <!-- Action buttons + status -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-2">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <a href="{{ url_for('edit_property', property_id=property.id) }}" 
+                               class="flex-1 min-w-[60px] text-center text-blue-600 hover:text-blue-800 font-bold text-sm bg-blue-50 px-4 py-2 rounded-xl hover:bg-blue-100 hover:shadow-md transition-all border border-blue-200 whitespace-nowrap">
+                                ✏️ Edit
+                            </a>
+                            <form method="POST" action="{{ url_for('toggle_property', property_id=property.id) }}" class="inline-flex-1 min-w-[70px]" 
+                                  onsubmit="return confirm('Mark as {{ 'Taken' if property.is_active else 'Active' }}?')">
+                                <button type="submit" 
+                                        class="w-full text-center text-orange-600 hover:text-orange-800 font-bold text-sm bg-orange-50 px-4 py-2 rounded-xl hover:bg-orange-100 hover:shadow-md transition-all border border-orange-200 whitespace-nowrap">
+                                    {{ 'Taken' if property.is_active else 'Active' }}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('delete_property', property_id=property.id) }}" class="inline flex-1 min-w-[60px]" 
+                                  onsubmit="return confirmDelete('{{ property.title }}')">
+                                <button type="submit" 
+                                        class="w-full text-center text-red-600 hover:text-red-800 font-bold text-sm bg-red-50 px-4 py-2 rounded-xl hover:bg-red-100 hover:shadow-md transition-all border border-red-200 whitespace-nowrap">
+                                    🗑️ Delete
+                                </button>
+                            </form>
+                        </div>
+                        <div class="flex-shrink-0">
+                            {% if property.is_active %}
+                            <span class="px-4 py-2 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold border-2 border-emerald-200">
+                                🟢 Active
+                            </span>
+                            {% else %}
+                            <span class="px-4 py-2 rounded-full bg-gray-100 text-gray-600 text-sm font-bold border-2 border-gray-300">
+                                ⚪ Taken
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Status line -->
+                    <div class="pt-2 border-t border-gray-100 mt-4">
+                        <div class="text-xs text-green-600 font-bold">
+                            ✅ Active • 🎥 Live Video • Posted {{ property.created_at.strftime('%b %d, %Y') }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-16 text-gray-500">
+                <div class="text-6xl mb-6">📭</div>
+                <p class="text-2xl mb-4">No listings yet</p>
+                <p class="text-lg">Click "Add Property" to create your first listing</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="mt-16 pt-12 border-t border-gray-200 text-center text-sm text-gray-500">
+            © 2025 PropRent Inc. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

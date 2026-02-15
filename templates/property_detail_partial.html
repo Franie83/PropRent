@@ -1,0 +1,28 @@
+<div class="p-8 space-y-6">
+    <div>
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">{{ property.title }}</h2>
+        <p class="text-xl text-gray-600">📍 {{ property.location }}</p>
+    </div>
+    
+    <div class="text-3xl font-bold text-emerald-600">💰 ₦{{ "{:,.0f}".format(property.price) }}/mo</div>
+    
+    <div class="text-lg text-gray-700 leading-relaxed">{{ property.description }}</div>
+
+    {% if property.owner and property.owner.phone %}
+    <!-- ✅ CALL RENTER BUTTON -->
+    <div class="bg-gradient-to-r from-emerald-50 to-green-50 border-2 border-emerald-200 rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-sm font-medium text-emerald-800 mb-1">📞 Renter Contact</p>
+                <p class="text-2xl font-bold text-gray-900">{{ property.owner.name or 'Renter' }}</p>
+            </div>
+            <div class="text-4xl">📱</div>
+        </div>
+        <a href="tel:{{ property.owner.phone }}" 
+           class="w-full block bg-gradient-to-r from-emerald-500 to-green-600 text-white py-4 px-8 rounded-2xl font-bold text-xl shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all text-center flex items-center justify-center gap-3">
+            📞 Call {{ property.owner.name or 'Renter' }} 
+            <span class="text-sm font-normal ml-2">({{ property.owner.phone }})</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
