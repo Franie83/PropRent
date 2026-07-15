@@ -225,6 +225,7 @@ def user_to_dict(user):
 def create_test_users():
     with app.app_context():
         db.create_all()
+<<<<<<< HEAD
         
         # Check if users already exist
         if User.query.count() > 0:
@@ -463,6 +464,51 @@ def create_test_users():
         
         db.session.commit()
         print(f"✅ Created {len(properties)} sample properties")
+=======
+        User.query.delete()
+
+        admin = User(
+            email='admin@proprent.com',
+            name='System Admin',
+            role='Admin',
+            phone='08012345678'
+        )
+        admin.set_password('admin')
+        db.session.add(admin)
+
+        renter_user = User(
+            email='renter@test.com',
+            name='Test Renter',
+            role='Renter',
+            phone='08098765432',
+            subscription_expiry=date(2025, 12, 15)
+        )
+        renter_user.set_password('renter123')
+        db.session.add(renter_user)
+
+        rentee_user = User(
+            email='rentee@test.com',
+            name='Test Rentee',
+            role='Rentee',
+            phone='08123456789',
+            subscription_expiry=date(2026, 1, 15)
+        )
+        rentee_user.set_password('rentee123')
+        db.session.add(rentee_user)
+
+        agent_user = User(
+            email='agent@test.com',
+            name='Test Agent',
+            role='Agent',
+            phone='07012345678',
+            subscription_expiry=date(2025, 12, 13)
+        )
+        agent_user.set_password('agent123')
+        db.session.add(agent_user)
+
+        db.session.commit()
+        print("✅ CREATED 4 USERS WITH PHONE NUMBERS & CORRECT EXPIRY DATES")
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
 
 
 # Routes
@@ -474,6 +520,7 @@ def index():
 @app.route('/init-db')
 def init_db():
     create_test_users()
+<<<<<<< HEAD
     flash('✅ Database reset with 6 test users and sample properties!')
     return redirect(url_for('login'))
 
@@ -484,6 +531,12 @@ def quick_login():
     return render_template('auth/quick_login.html')
 
 
+=======
+    flash('✅ Database reset with 4 test users!')
+    return redirect(url_for('login'))
+
+
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     print("🔍 LOGIN DEBUG START")  # ← ADD THESE
@@ -493,8 +546,13 @@ def login():
         print("📱 GET request - showing login page")
 
     if request.method == 'POST':
+<<<<<<< HEAD
         email = request.form.get('email', '').lower().strip()
         password = request.form.get('password', '')
+=======
+        email = request.form['email'].lower().strip()
+        password = request.form['password']
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
         print(f"📧 Email: '{email}'")
         print(f"🔑 Password: '{password[:3]}***'")  # Hide full password
         
@@ -509,6 +567,7 @@ def login():
             print("🎉 LOGIN SUCCESS!")
             login_user(user)
             session.pop('_flashes', None)
+<<<<<<< HEAD
             
             # Redirect based on role
             if user.role == 'Admin':
@@ -526,6 +585,16 @@ def login():
         else:
             print("❌ LOGIN FAILED")
             flash('❌ Invalid credentials', 'error')
+=======
+            if user.role == 'Admin':
+                print("👑 Redirecting to admin_dashboard")
+                return redirect(url_for('admin_dashboard'))
+            print("🏠 Redirecting to dashboard")
+            return redirect(url_for('dashboard'))
+        else:
+            print("❌ LOGIN FAILED")
+        flash('❌ Invalid credentials', 'error')
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
     
     print("📱 Returning login template")
     return render_template('auth/login.html')
@@ -674,8 +743,13 @@ def admin_dashboard():
             properties = Property.query.filter(
                 db.or_(
                     Property.title.ilike(f'%{prop_search}%'),
+<<<<<<< HEAD
                     Property.location.ilike(f'%{prop_search}%'),
                     Property.community.ilike(f'%{prop_search}%')
+=======
+                    Property.address.ilike(f'%{prop_search}%'),
+                    Property.city.ilike(f'%{prop_search}%')
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
                 )
             ).order_by(Property.created_at.desc()).all()
         else:
@@ -728,7 +802,10 @@ def admin_dashboard():
         prop_search=prop_search,
         filtered_count=len(properties) if active_tab == 'properties' else len(users)
     )
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
 @app.route('/property/<int:property_id>')
 @login_required
 def property_detail(property_id):
@@ -866,6 +943,7 @@ def property_detail(property_id):
 
     return jsonify({'html': html})
 
+<<<<<<< HEAD
 # ✅ FIXED: EDIT PROPERTY ROUTE - Allows both Admin and Renters
 @app.route('/edit-property/<int:property_id>', methods=['GET', 'POST'])
 @login_required
@@ -961,6 +1039,74 @@ def edit_property(property_id):
 
     # GET request - render the form
     print(f"✅ Loading edit form for property ID: {property_id}")
+=======
+
+@app.route('/edit-property/<int:property_id>', methods=['GET', 'POST'])
+@login_required
+def edit_property(property_id):
+    if current_user.role != 'Admin':
+        flash('Access denied! Admins only.', 'error')
+        return redirect(url_for('admin_dashboard'))
+    
+    property_obj = Property.query.get_or_404(property_id)
+
+    if request.method == 'POST':
+        # A. Property Details
+        property_obj.property_type = request.form['property_type']
+        property_obj.bedrooms = int(request.form['bedrooms']) if request.form['bedrooms'] else None
+        property_obj.sitting_rooms = int(request.form['sitting_rooms']) if request.form['sitting_rooms'] else None
+        property_obj.toilets = int(request.form['toilets']) if request.form['toilets'] else None
+        property_obj.total_rooms = int(request.form['total_rooms']) if request.form['total_rooms'] else None
+        property_obj.floor_level = request.form['floor_level']
+        property_obj.description = request.form['description']
+        
+        # B. Location Details
+        property_obj.house_number = request.form['house_number']
+        property_obj.street = request.form['street']
+        property_obj.community = request.form['community']
+        property_obj.local_government = request.form['local_government']
+        property_obj.state = request.form['state']
+        
+        # C. Pricing
+        property_obj.amount = float(request.form['amount'])
+        property_obj.rent_duration = request.form['rent_duration']
+        
+        # D. Features (checkboxes default to 'N')
+        property_obj.parking_space = request.form.get('parking_space', 'N')
+        property_obj.running_water = request.form.get('running_water', 'N')
+        property_obj.electricity_supply = request.form.get('electricity_supply', 'N')
+        property_obj.water_heater = request.form.get('water_heater', 'N')
+        property_obj.air_conditioning = request.form.get('air_conditioning', 'N')
+        property_obj.kitchen_cabinet = request.form.get('kitchen_cabinet', 'N')
+        property_obj.wardrobe = request.form.get('wardrobe', 'N')
+        property_obj.balcony = request.form.get('balcony', 'N')
+        property_obj.fenced_compound = request.form.get('fenced_compound', 'N')
+        property_obj.security_guard = request.form.get('security_guard', 'N')
+        property_obj.generator = request.form.get('generator', 'N')
+        property_obj.solar_power = request.form.get('solar_power', 'N')
+        property_obj.internet_ready = request.form.get('internet_ready', 'N')
+        
+        # E. Condition & Furnishing
+        property_obj.apartment_condition = request.form['apartment_condition']
+        property_obj.furnishing_status = request.form['furnishing_status']
+        
+        # F. Rules
+        property_obj.pets_allowed = request.form.get('pets_allowed', 'N')
+        property_obj.smoking_allowed = request.form.get('smoking_allowed', 'N')
+        
+        # Existing fields (keep these)
+        property_obj.title = request.form['title']
+        property_obj.location = request.form['location']
+        property_obj.price = float(request.form['price'])
+        property_obj.video = request.form.get('video_data', '')
+        property_obj.video_duration = 90 if request.form.get('video_data') else property_obj.video_duration
+        property_obj.is_active = True
+
+        db.session.commit()
+        flash(f'✅ "{property_obj.title}" updated successfully!', 'success')
+        return redirect(url_for('admin_dashboard', tab='properties'))
+
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
     return render_template('forms/property_form.html', property=property_obj)
 
 @app.route('/toggle-property/<int:property_id>', methods=['POST'])
@@ -1383,9 +1529,14 @@ if __name__ == '__main__':
         db.create_all()
     create_test_users()
     print("🚀 Starting PropRent Admin Dashboard on http://127.0.0.1:5000")
+<<<<<<< HEAD
     print("⚡ Quick Login available at http://127.0.0.1:5000/quick-login")
     print("👤 Test credentials:")
     print("   Admin: admin@proprent.com / admin123")
     print("   Landlords: landlord1-3@proprent.com / password123")
     print("   Renters: renter1-2@proprent.com / password123")
     app.run(debug=True, host='127.0.0.1', port=5000)
+=======
+    print("👤 Test users: admin@proprent.com (admin), renter@test.com (renter123)")
+    app.run(debug=True, host='127.0.0.1', port=5000)
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0

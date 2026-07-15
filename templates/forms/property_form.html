@@ -8,6 +8,12 @@
                 <span class="text-3xl">{{ '✏️' if property else '📡' }}</span>
             </div>
             {% if property %}
+<<<<<<< HEAD
+=======
+
+ 
+
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
             <div>
                 <h2 class="text-4xl font-bold text-emerald-600 mb-2">Edit Property</h2>
                 <p class="text-xl text-gray-600">Update {{ property.title }}</p>
@@ -124,6 +130,7 @@
                     </div>
                     <div>
                         <div>
+<<<<<<< HEAD
                             <label class="block text-sm font-bold text-gray-700 mb-3">Local Government *</label>
                             <select name="local_government" required
                                     class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
@@ -209,6 +216,90 @@
                     {% endfor %}
                 </div>
             </div>
+=======
+    <label class="block text-sm font-bold text-gray-700 mb-3">Local Government *</label>
+    <select name="local_government" required
+            class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+        {% set edo_lgas = [
+            'Akoko-Edo','Egor','Esan Central','Esan North-East','Esan South-East',
+            'Esan West','Etsako Central','Etsako East','Etsako West','Igueben',
+            'Ikpoba-Okha','Oredo','Orhionmwon','Ovia North-East','Ovia South-West',
+            'Owan East','Owan West','Uhunmwonde'
+        ] %}
+        <option value="">Select LGA</option>
+        {% for lga in edo_lgas %}
+            <option value="{{ lga }}" {% if property and property.local_government == lga %}selected{% endif %}>{{ lga }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+                    </div>
+                    <div class="lg:col-span-2">
+                        <div class="lg:col-span-2">
+    <label class="block text-sm font-bold text-gray-700 mb-3">State *</label>
+    <input type="text" name="state" maxlength="50" required
+           value="{{ property.state if property else 'Edo' }}" 
+           readonly
+           class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all text-lg">
+</div>
+
+                                       </div>
+                </div>
+            </div>
+
+           <!-- C. Pricing - REPLACE ENTIRE SECTION -->
+<div class="mb-12">
+    <h3 class="text-2xl font-bold text-gray-800 mb-6">💰 Pricing</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-3">Price (₦/month) *</label>
+            <input type="number" name="price" step="1000" min="0" required
+                   value="{{ property.price if property else '' }}" 
+                   class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg"
+                   placeholder="500000">
+        </div>
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-3">Amount (₦) *</label>
+            <input type="number" name="amount" step="0.01" min="0" required
+                   value="{{ property.amount if property else '' }}" 
+                   class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-gray-700 mb-3">Rent Duration *</label>
+            <select name="rent_duration" required class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg">
+                <option value="">Select Duration</option>
+                <option value="Year" {% if property and property.rent_duration == 'Year' %}selected{% endif %}>Year</option>
+                <option value="Month" {% if property and property.rent_duration == 'Month' %}selected{% endif %}>Month</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+
+            <!-- D. Features -->
+            {% set features = [
+    'parking_space', 'running_water', 'electricity_supply', 'water_heater',
+    'air_conditioning', 'kitchen_cabinet', 'wardrobe', 'balcony',
+    'fenced_compound', 'security_guard', 'generator', 'solar_power', 'internet_ready'
+] %}
+
+{% for feature in features %}
+<label class="flex items-center p-4 border-2 border-gray-200 rounded-xl 
+              hover:border-indigo-300 hover:bg-indigo-50 transition-all cursor-pointer group">
+    
+    <input type="checkbox"
+           name="{{ feature }}"
+           value="Y"
+           {% if property and (property|attr(feature)) == 'Y' %}checked{% endif %}
+           class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500">
+
+    <span class="ml-3 text-sm font-medium text-gray-700 group-hover:text-indigo-700">
+        {{ feature.replace('_', ' ').title() }}
+    </span>
+</label>
+{% endfor %}
+
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
 
             <!-- E. Condition & Furnishing -->
             <div class="mb-12">
@@ -254,7 +345,11 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
             <!-- 🔥 VIDEO SECTION -->
+=======
+            <!-- 🔥 VIDEO SECTION (Preserved from original) -->
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
             {% if property and property.video and property.video_duration > 0 %}
             <div id="existing-video-section" class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-8 mb-8">
                 <h3 class="text-2xl font-bold text-emerald-800 mb-4 flex items-center">
@@ -279,7 +374,11 @@
             </div>
             {% endif %}
 
+<<<<<<< HEAD
             <!-- VIDEO RECORDER -->
+=======
+            <!-- VIDEO RECORDER (Hidden if existing video) -->
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
             <div id="recorder-section" class="{% if property and property.video %}hidden{% endif %} bg-white/80 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-gray-200 mb-8">
                 <h3 class="text-2xl font-bold text-gray-800 mb-6">📹 Record Property Tour (90s max)</h3>
                 
@@ -329,6 +428,7 @@
                     <!-- Hidden video input -->
                     <input type="hidden" name="video_data" id="videoData">
                 </div>
+<<<<<<< HEAD
 
                 <!-- ✅ SKIP VIDEO OPTION FOR EDITING -->
                 {% if property %}
@@ -351,6 +451,12 @@
             <button type="submit" id="submitBtn" 
                     class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white py-8 px-12 rounded-3xl font-bold text-2xl shadow-2xl hover:shadow-3xl hover:-translate-y-2 transition-all group {% if property and property.video %}enabled{% else %}disabled:opacity-50 disabled:cursor-not-allowed{% endif %}"
                     {% if not (property and property.video) %}disabled{% endif %}>
+=======
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white py-8 px-12 rounded-3xl font-bold text-2xl shadow-2xl hover:shadow-3xl hover:-translate-y-2 transition-all group {% if property and property.video %}enabled{% else %}disabled:opacity-50 disabled:cursor-not-allowed{% endif %}">
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
                 <span class="group-hover:scale-105 transition-transform">
                     {% if property %}✏️ Update Property{% else %}🚀 List Property Now{% endif %}
                 </span>
@@ -358,12 +464,20 @@
         </form>
     </div>
 </div>
+<<<<<<< HEAD
 
 <!-- 🔥 BACK TO DASHBOARD BUTTON -->
 <div class="flex justify-between items-center mb-6 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-3xl">
     <a href="{{ url_for('dashboard' if current_user.role == 'Renter' else 'admin_dashboard', tab='properties') }}" 
        class="flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-xl shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all group">
         ← Back to Dashboard
+=======
+           <!-- 🔥 BACK TO DASHBOARD BUTTON -->
+<div class="flex justify-between items-center mb-6 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-3xl">
+    <a href="{{ url_for('admin_dashboard', tab='properties') }}" 
+       class="flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-xl shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all group">
+        ← Back to Properties
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
         <svg class="w-6 h-6 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
         </svg>
@@ -417,6 +531,7 @@ if (hasExistingVideo) {
     });
 }
 
+<<<<<<< HEAD
 // ✅ Skip Video for Editing
 document.getElementById('skipVideo')?.addEventListener('change', function() {
     if (this.checked) {
@@ -431,6 +546,8 @@ document.getElementById('skipVideo')?.addEventListener('change', function() {
     }
 });
 
+=======
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
 // Start recording
 document.getElementById('start-record').addEventListener('click', () => {
     recordedChunks = [];
@@ -530,4 +647,8 @@ document.getElementById('re-record').addEventListener('click', () => {
 // Initialize
 initCamera();
 </script>
+<<<<<<< HEAD
 {% endblock %}
+=======
+{% endblock %}
+>>>>>>> 0c00745035a7153ba7fa0f41cf2d47ac7d9245b0
