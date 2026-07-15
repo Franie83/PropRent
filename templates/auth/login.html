@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PropRent - Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 md:p-10 grid md:grid-cols-2 gap-10">
+        
+        <!-- Left: Welcome / Marketing -->
+        <div class="flex flex-col justify-center">
+            <h1 class="text-4xl font-bold text-gray-900 mb-3">🏠 PropRent</h1>
+            <p class="text-lg text-gray-700 mb-1">Welcome Guest</p>
+            <p class="text-2xl font-semibold text-gray-900 mb-4">Welcome Back</p>
+            <p class="text-base text-gray-600 mb-2">
+                Access the best properties in town. Manage your listings, live video tours, and tenants from one dashboard.
+            </p>
+            
+            <!-- Quick Login Link -->
+            <div class="mt-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-emerald-200 rounded-2xl">
+                <p class="text-sm font-semibold text-emerald-800 mb-2">🚀 Quick Demo Access</p>
+                <p class="text-xs text-gray-600 mb-3">Click below to instantly login with demo accounts</p>
+                <a href="{{ url_for('quick_login') }}" 
+                   class="inline-block bg-gradient-to-r from-emerald-500 to-green-600 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+                    ⚡ Quick Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Right: Auth box -->
+        <div class="border border-gray-200 rounded-2xl p-6 md:p-8 flex flex-col justify-center">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">PropRent Access</h2>
+
+            <!-- ✅ FIXED: No action attribute + proper field names -->
+            <form method="POST" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Email Address</label>
+                    <!-- ✅ FIXED: value persists on error + proper name -->
+                    <input type="email" name="email" required
+                           value="{{ request.form.get('email', '') if request.method == 'POST' else '' }}"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-base shadow-sm"
+                           placeholder="you@example.com">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                    <input type="password" name="password" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-4 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-base shadow-sm"
+                           placeholder="••••••••">
+                </div>
+
+                <!-- ✅ Only show error on login page -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            {% if category == 'error' %}
+                                <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
+                                    <p class="text-sm font-bold text-red-800">{{ message }}</p>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <button type="submit"
+                        class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-2xl hover:shadow-3xl hover:-translate-y-0.5 transition-all duration-300">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Sign up link -->
+            <div class="mt-8 pt-6 border-t border-gray-200 text-center text-sm text-gray-600">
+                Don't have an account?
+                <a href="{{ url_for('signup') }}" class="font-semibold text-indigo-600 hover:text-indigo-800 ml-1">
+                    Sign up
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

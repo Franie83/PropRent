@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Login - PropRent</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .role-section {
+            margin-bottom: 25px;
+        }
+        .role-title {
+            font-weight: bold;
+            color: #555;
+            padding: 8px 0;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: 15px;
+        }
+        .quick-login-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .login-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .login-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        .login-card .name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        .login-card .email {
+            font-size: 0.85rem;
+            color: #666;
+            margin: 5px 0;
+        }
+        .login-card .role-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .role-badge.admin { background: #dc3545; color: white; }
+        .role-badge.landlord { background: #28a745; color: white; }
+        .role-badge.renter { background: #17a2b8; color: white; }
+        .or-divider {
+            text-align: center;
+            margin: 25px 0;
+            color: #999;
+            position: relative;
+        }
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #ddd;
+        }
+        .or-divider::before { left: 0; }
+        .or-divider::after { right: 0; }
+        .standard-login {
+            display: block;
+            text-align: center;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .standard-login:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 500px) {
+            .quick-login-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 PropRent</h1>
+        <p class="subtitle">Quick Access Demo Login</p>
+        
+        <div class="role-section">
+            <div class="role-title">👑 Admin</div>
+            <div class="quick-login-grid">
+                <div class="login-card" onclick="quickLogin('admin@proprent.com', 'admin123')">
+                    <div class="name">System Admin</div>
+                    <div class="email">admin@proprent.com</div>
+                    <span class="role-badge admin">Admin</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="role-section">
+            <div class="role-title">🏢 Landlords</div>
+            <div class="quick-login-grid">
+                <div class="login-card" onclick="quickLogin('landlord1@proprent.com', 'password123')">
+                    <div class="name">John Smith</div>
+                    <div class="email">landlord1@proprent.com</div>
+                    <span class="role-badge landlord">Landlord</span>
+                </div>
+                <div class="login-card" onclick="quickLogin('landlord2@proprent.com', 'password123')">
+                    <div class="name">Sarah Johnson</div>
+                    <div class="email">landlord2@proprent.com</div>
+                    <span class="role-badge landlord">Landlord</span>
+                </div>
+                <div class="login-card" onclick="quickLogin('landlord3@proprent.com', 'password123')">
+                    <div class="name">Michael Chen</div>
+                    <div class="email">landlord3@proprent.com</div>
+                    <span class="role-badge landlord">Landlord</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="role-section">
+            <div class="role-title">👤 Renters</div>
+            <div class="quick-login-grid">
+                <div class="login-card" onclick="quickLogin('renter1@proprent.com', 'password123')">
+                    <div class="name">Emily Davis</div>
+                    <div class="email">renter1@proprent.com</div>
+                    <span class="role-badge renter">Renter</span>
+                </div>
+                <div class="login-card" onclick="quickLogin('renter2@proprent.com', 'password123')">
+                    <div class="name">David Wilson</div>
+                    <div class="email">renter2@proprent.com</div>
+                    <span class="role-badge renter">Renter</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="or-divider">or</div>
+        <a href="{{ url_for('login') }}" class="standard-login">🔑 Use Standard Login Form</a>
+    </div>
+
+    <script>
+        function quickLogin(email, password) {
+            // Submit a login form programmatically
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("login") }}';
+            
+            const emailInput = document.createElement('input');
+            emailInput.type = 'hidden';
+            emailInput.name = 'email';
+            emailInput.value = email;
+            form.appendChild(emailInput);
+            
+            const passwordInput = document.createElement('input');
+            passwordInput.type = 'hidden';
+            passwordInput.name = 'password';
+            passwordInput.value = password;
+            form.appendChild(passwordInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PropRent Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 mb-8 text-center">
+            <h1 class="text-5xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent mb-4">
+                🏠 PropRent Admin
+            </h1>
+            <p class="text-xl text-gray-600 mb-6">Manage users, properties & subscriptions</p>
+            
+            <div class="flex flex-wrap gap-4 justify-center items-center">
+                <a href="{{ url_for('admin_dashboard') }}" class="bg-blue-600 text-white px-8 py-3 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-xl">
+                    📊 Dashboard
+                </a>
+                <span class="text-sm text-gray-500">👤 {{ current_user.name or current_user.email }}</span>
+                <a href="{{ url_for('logout') }}" class="text-red-600 hover:text-red-800 font-bold text-lg">🚪 Logout</a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 text-center hover:shadow-3xl transition-all">
+                <div class="text-3xl mb-2">👥</div>
+                <h3 class="text-lg font-bold text-gray-700 mb-1">Total Users</h3>
+                <p class="text-3xl font-bold text-gray-900">{{ total_users }}</p>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 text-center hover:shadow-3xl transition-all">
+                <div class="text-3xl mb-2">💰</div>
+                <h3 class="text-lg font-bold text-gray-700 mb-1">Total Revenue</h3>
+                <p class="text-3xl font-bold text-emerald-600">₦{{ "{:,.0f}".format(total_revenue) }}</p>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 text-center hover:shadow-3xl transition-all">
+                <div class="text-3xl mb-2">📊</div>
+                <h3 class="text-lg font-bold text-gray-700 mb-1">Transactions</h3>
+                <p class="text-3xl font-bold text-blue-600">{{ total_transactions }}</p>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-8 text-center hover:shadow-3xl transition-all">
+                <div class="text-3xl mb-2">🏠</div>
+                <h3 class="text-lg font-bold text-gray-700 mb-1">Properties</h3>
+                <p class="text-3xl font-bold text-purple-600">{{ total_properties }}</p>
+            </div>
+        </div>
+
+        <!-- 🔥 TAB NAVIGATION - PURE HTML (REPLACE ENTIRE SECTION) -->
+<div class="bg-white rounded-3xl shadow-2xl border border-gray-200 p-6 mb-8">
+    <div class="flex border-b border-gray-200 -mx-6">
+        <a href="?tab=users" class="tab-btn px-8 py-4 text-xl font-bold border-b-4 flex-1 transition-all duration-300
+            {% if active_tab == 'users' or active_tab is not defined %}border-emerald-500 text-emerald-700 bg-emerald-50 shadow-lg{% else %}border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50{% endif %}">
+            👨‍💼 User & Subscription Management
+        </a>
+        <a href="?tab=transactions" class="tab-btn px-8 py-4 text-xl font-bold border-b-4 flex-1 transition-all duration-300
+            {% if active_tab == 'transactions' %}border-emerald-500 text-emerald-700 bg-emerald-50 shadow-lg{% else %}border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50{% endif %}">
+            💳 Transactions
+        </a>
+        <a href="?tab=properties" class="tab-btn px-8 py-4 text-xl font-bold border-b-4 flex-1 transition-all duration-300
+            {% if active_tab == 'properties' %}border-emerald-500 text-emerald-700 bg-emerald-50 shadow-lg{% else %}border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50{% endif %}">
+            🏠 Properties
+        </a>
+    </div>
+</div>
+
+        <!-- 🔥 USERS TAB (Default) -->
+        <div id="users-tab" class="{% if active_tab == 'users' or active_tab is not defined %}block{% else %}hidden{% endif %}">
+            <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden mb-8">
+                <!-- Header + Search -->
+                <div class="px-8 py-6 border-b border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">👥 Users ({{ users|length }})</h3>
+                        <div class="relative w-96">
+                            <form method="GET" class="flex gap-2">
+                                <input type="hidden" name="tab" value="users">
+                                <div class="relative flex-1">
+                                    <input type="text" name="search" value="{{ search_query or '' }}"
+                                           placeholder="🔍 Search by name or email..."
+                                           class="w-full pl-12 pr-6 py-3 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all">
+                                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-gray-400">🔍</span>
+                                </div>
+                                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold">
+                                    Search
+                                </button>
+                                {% if search_query %}
+                                    <a href="{{ url_for('admin_dashboard', tab='users') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-2xl font-bold">Clear</a>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                    {% if search_query %}
+                        <p class="text-sm text-blue-600 font-medium bg-blue-50 px-4 py-2 rounded-xl">
+                            Showing {{ users|length }} of {{ total_users }} users for "{{ search_query }}"
+                        </p>
+                    {% endif %}
+                </div>
+                
+                <!-- Users Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">User Info</th>
+                                <th class="px-4 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Role</th>
+                                <th class="px-4 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Last Payment</th>
+                                <th class="px-4 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Expires On</th>
+                                <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                                <th class="px-4 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for user in users %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-gray-900">{{ user.name or user.email }}</div>
+                                    <a href="mailto:{{ user.email }}" class="text-blue-600 hover:text-blue-800 text-sm mt-1 block">
+                                        {{ user.email }}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-4">
+                                    <span class="px-3 py-1 
+                                        {% if user.role == 'Admin' %}bg-purple-100 text-purple-800
+                                        {% elif user.role == 'Agent' %}bg-orange-100 text-orange-800
+                                        {% elif user.role == 'Renter' %}bg-blue-100 text-blue-800
+                                        {% else %}bg-gray-100 text-gray-800{% endif %}
+                                        rounded-full text-sm font-medium">
+                                        {{ user.role }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-4 text-sm font-medium">
+                                    {% if user.last_payment_date %}
+                                        {{ user.last_payment_date.strftime('%m/%d/%Y') }}
+                                    {% else %}
+                                        <span class="text-gray-400">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-4 text-sm font-medium">
+                                    {% if user.subscription_expiry %}
+                                        {{ user.subscription_expiry.strftime('%m/%d/%Y') }}
+                                    {% else %}
+                                        <span class="text-gray-400">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4">
+                                    {% if user.subscription_expiry and user.subscription_expiry >= today %}
+                                        {% set days_left = (user.subscription_expiry - today).days %}
+                                        <span class="px-4 py-2 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-800 border-2 border-emerald-200 shadow-sm">
+                                            {{ days_left }} days left
+                                        </span>
+                                    {% elif user.role == 'Admin' %}
+                                        <span class="px-4 py-2 rounded-2xl text-sm font-bold bg-purple-100 text-purple-800 border-2 border-purple-200 shadow-sm">
+                                            Lifetime
+                                        </span>
+                                    {% else %}
+                                        <span class="px-4 py-2 rounded-2xl text-sm font-bold bg-red-100 text-red-800 border-2 border-red-200 shadow-sm">
+                                            Expired
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-4 font-medium text-sm space-x-2">
+                                    <a href="{{ url_for('edit_user', user_id=user.id) }}" 
+                                       class="text-blue-600 hover:text-blue-900 font-bold text-lg hover:underline">
+                                        ✏️ Edit
+                                    </a>
+                                    <button class="delete-user bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all ml-2"
+                                            data-user-id="{{ user.id }}">
+                                        🗑️ Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+       <!-- 🔥 TRANSACTIONS TAB -->
+<div id="transactions-tab" class="{% if active_tab == 'transactions' %}block{% else %}hidden{% endif %}">
+    <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden">
+        <!-- Header + Search -->
+        <div class="px-8 py-6 border-b border-gray-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-bold text-gray-900">💳 Recent Transactions ({{ total_transactions }})</h3>
+                <div class="relative w-96">
+                    <form method="GET" class="flex gap-2">
+                        <input type="hidden" name="tab" value="transactions">
+                        <div class="relative flex-1">
+                            <input type="text" 
+                                   name="trans_search" 
+                                   value="{{ trans_search or '' }}"
+                                   placeholder="🔍 Search by user name..."
+                                   class="w-full pl-12 pr-6 py-3 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-gray-400">🔍</span>
+                        </div>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold">
+                            Search
+                        </button>
+                        {% if trans_search %}
+                            <a href="{{ url_for('admin_dashboard', tab='transactions') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-2xl font-bold">Clear</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            {% if trans_search %}
+                <p class="text-sm text-blue-600 font-medium bg-blue-50 px-4 py-2 rounded-xl">
+                    Showing {{ filtered_transactions|length }} of {{ total_transactions }} transactions for "{{ trans_search }}"
+                </p>
+            {% endif %}
+        </div>
+        
+        {% if filtered_transactions or recent_transactions %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">User</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Amount</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Plan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for trans in filtered_transactions or recent_transactions %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 font-medium text-gray-900">{{ trans.user.name or trans.user.email }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-700">{{ trans.payment_date.strftime('%m/%d/%Y') }}</td>
+                        <td class="px-6 py-4">
+                            <span class="text-2xl font-bold text-emerald-600">₦{{ "{:,.0f}".format(trans.amount) }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                                {{ trans.plan_days }} days
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center py-12">
+            <div class="text-4xl mb-4">📭</div>
+            <h3 class="text-xl font-bold text-gray-700 mb-2">No transactions found</h3>
+            <p class="text-gray-500">Try adjusting your search or check back later.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 🔥 PROPERTIES TAB - FIXED EDIT BUTTONS -->
+<div id="properties-tab" class="{% if active_tab == 'properties' %}block{% else %}hidden{% endif %}">
+    <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden">
+        <!-- Header + Search -->
+        <div class="px-8 py-6 border-b border-gray-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-bold text-gray-900">🏠 All Properties ({{ total_properties }})</h3>
+                <div class="relative w-96">
+                    <form method="GET" class="flex gap-2">
+                        <input type="hidden" name="tab" value="properties">
+                        <div class="relative flex-1">
+                            <input type="text" name="prop_search" value="{{ prop_search or '' }}"
+                                   placeholder="🔍 Search properties..."
+                                   class="w-full pl-12 pr-6 py-3 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-200">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-gray-400">🔍</span>
+                        </div>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold">
+                            Search
+                        </button>
+                        {% if prop_search %}
+                            <a href="{{ url_for('admin_dashboard', tab='properties') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-2xl font-bold">Clear</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            {% if prop_search %}
+                <p class="text-sm text-blue-600 font-medium bg-blue-50 px-4 py-2 rounded-xl">
+                    Showing {{ properties|length }} of {{ total_properties }} properties
+                </p>
+            {% endif %}
+        </div>
+        
+        {% if properties %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Property</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Price</th>
+                        <th class="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                        <th class="px-4 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for prop in properties %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="font-bold text-gray-900 text-lg">{{ prop.title or 'No Title' }}</div>
+                            {% if prop.address %}
+                                <p class="text-sm text-gray-500">{{ prop.address }}</p>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-2xl font-bold text-emerald-600">
+                                ₦{{ "{:,.0f}".format(prop.price or 0) }}
+                            </span>
+                        </td>
+                          <td class="px-6 py-4">
+    {% if prop.is_active %}
+        <!-- 🟢 is_active=True = AVAILABLE (renter shows Active badge) -->
+        <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-semibold shadow-sm border border-emerald-200">
+            🟢 Available
+        </span>
+    {% else %}
+        <!-- 🔴 is_active=False = TAKEN (renter shows Taken toggle) -->
+        <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold shadow-sm border border-red-200">
+            🔴 Taken
+        </span>
+    {% endif %}
+</td>
+
+
+                        <td class="px-4 py-4 space-x-2">
+                            <!-- ✅ FIXED EDIT BUTTON -->
+                            <a href="{{ url_for('edit_property', property_id=prop.id) }}" 
+                               class="text-blue-600 hover:text-blue-900 font-bold text-lg hover:underline">
+                                ✏️ Edit
+                            </a>
+                            <!-- ✅ DELETE BUTTON -->
+                            <button class="delete-prop bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all ml-2"
+                                    data-prop-id="{{ prop.id }}">
+                                🗑️ Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-12 text-center">
+            <div class="text-6xl mb-6">🏠</div>
+            <h3 class="text-2xl font-bold text-gray-700 mb-4">No properties found</h3>
+            <p class="text-gray-500 mb-6">Try adjusting your search terms.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+    <!-- 🔥 TAB SWITCHING + ALL DELETE JAVASCRIPT -->
+<script>
+// ONLY Delete buttons (no tab switching)
+document.addEventListener('DOMContentLoaded', function() {
+    // User Delete
+    document.querySelectorAll('.delete-user').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const userName = this.closest('tr').querySelector('td:first-child .font-medium').textContent;
+            if (confirm(`Delete "${userName}"?`)) {
+                const userId = this.dataset.userId;
+                button.textContent = '⏳ Deleting...'; button.disabled = true;
+                fetch(`/admin/delete-user/${userId}`, {method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(r=>r.json()).then(d=>{if(d.success)location.reload();else{alert(d.error);button.textContent='🗑️ Delete';button.disabled=false;}});
+            }
+        });
+    });
+    
+    // Property Delete
+    document.querySelectorAll('.delete-prop').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const propTitle = this.closest('tr').querySelector('td:first-child .font-bold').textContent;
+            if (confirm(`Delete "${propTitle}"?`)) {
+                const propId = this.dataset.propId;
+                button.textContent = '⏳ Deleting...'; button.disabled = true;
+                fetch(`/admin/delete-property/${propId}`, {method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(r=>r.json()).then(d=>{if(d.success)location.reload();else{alert(d.error);button.textContent='🗑️ Delete';button.disabled=false;}});
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>
+
+</body>
+</html>

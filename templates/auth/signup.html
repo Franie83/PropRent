@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - PropRent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+                🏠 PropRent
+            </h1>
+            <p class="text-gray-600">Create your account to start renting</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-2xl {{ 'bg-green-100 border-2 border-green-200 text-green-800' if category == 'success' else 'bg-red-100 border-2 border-red-200 text-red-800' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Signup Form -->
+        <form method="POST" id="signupForm" novalidate>
+            <div class="space-y-6">
+                <!-- Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">👤 Full Name</label>
+                    <input type="text" name="name" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" 
+                           placeholder="John Doe">
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">📧 Email Address</label>
+                    <input type="email" name="email" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" 
+                           placeholder="john@example.com">
+                </div>
+
+                <!-- NIN -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🆔 NIN (11 digits)</label>
+                    <input type="text" name="nin" pattern="[0-9]{11}" maxlength="11" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" 
+                           placeholder="12345678901">
+                    <p class="text-xs text-gray-500 mt-1">Enter exactly 11 digits (no spaces)</p>
+                </div>
+
+                <!-- ✅ NIGERIA PHONE VALIDATION -->
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">📱 Phone Number *</label>
+    <div class="relative">
+        <!-- Nigeria Country Code (Fixed) -->
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 bg-white px-2 py-1 border-r border-gray-200 text-sm font-bold text-green-600">
+            🇳🇬 +234
+        </span>
+        <input type="tel" name="phone" id="phoneInput" required 
+               pattern="[7-9][0-9]{9}" 
+               maxlength="10" 
+               placeholder="8098765432"
+               class="w-full pl-20 pr-4 py-3 border-2 border-gray-300 rounded-2xl focus:ring-4 focus:ring-emerald-200 focus:border-emerald-500 transition-all text-lg font-medium">
+        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 bg-white px-2 rounded-full">10 digits</span>
+    </div>
+    <p class="text-xs text-emerald-700 font-medium mt-1 bg-emerald-50 p-2 rounded-xl">
+        Enter 10 digits (80/70/90/91/81 prefix → Auto-saves as +2348098765432)
+    </p>
+    <input type="hidden" name="full_phone" id="fullPhone">
+</p>
+</div>
+
+
+                <!-- Role -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">👑 User Role</label>
+                    <select name="role" required class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                        <option value="">Select Role</option>
+                        <option value="Renter" selected>🏠 Renter (Post properties)</option>
+                        <option value="Rentee">👤 Rentee (Browse properties)</option>
+                        <option value="Agent">🧑‍💼 Agent (Manage listings)</option>
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">Choose your account type</p>
+                </div>
+
+                <!-- Date of Birth -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🎂 Date of Birth</label>
+                    <input type="date" name="dob" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+
+                <!-- 🔥 FIXED LIVE CAMERA CAPTURE -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">📸 Live Photo Capture</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-3xl p-6 text-center hover:border-blue-400 transition-all bg-gradient-to-b from-gray-50 to-white">
+                        <!-- Live Camera Feed - LARGER & BRIGHTER -->
+                        <video id="videoPreview" width="400" height="300" autoplay muted playsinline 
+                               class="mx-auto rounded-2xl shadow-2xl mb-4 hidden border-4 border-blue-200" 
+                               style="filter: brightness(1.2) contrast(1.1);"></video>
+                        
+                        <!-- Camera Controls -->
+                        <div id="cameraControls" class="space-y-3">
+                            <button type="button" id="startCamera" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all w-full">
+                                📷 Start Live Camera
+                            </button>
+                            <p class="text-xs text-gray-500">High-quality live photo (face your light source)</p>
+                        </div>
+                        
+                        <!-- Captured Photo Preview -->
+                        <div id="capturedPhoto" class="hidden">
+                            <img id="capturedImg" class="w-64 h-64 rounded-3xl object-cover mx-auto shadow-2xl border-4 border-green-200 mb-3" 
+                                 style="filter: brightness(1.1) contrast(1.1);">
+                            <div class="flex gap-2 justify-center">
+                                <button type="button" id="retakePhoto" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-xl font-medium transition-all">
+                                    🔄 Retake
+                                </button>
+                                <button type="button" id="usePhoto" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl font-medium transition-all">
+                                    ✅ Use Photo
+                                </button>
+                            </div>
+                            <p id="livelinessScore" class="text-xs text-green-700 font-medium mt-2 hidden">✅ Liveliness: REAL person detected!</p>
+                        </div>
+                    </div>
+                    <input type="hidden" name="profile_image" id="profileImageData">
+                    <input type="hidden" name="liveliness_check" id="livelinessCheck" value="false">
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🔒 Password</label>
+                    <input type="password" name="password" required minlength="6"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" 
+                           placeholder="At least 6 characters">
+                </div>
+
+                <!-- Confirm Password -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">🔐 Confirm Password</label>
+                    <input type="password" name="confirm_password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+
+                <!-- Consent -->
+                <div class="flex items-center">
+                    <input type="checkbox" name="consent" id="consent" required class="h-5 w-5 text-blue-600 rounded">
+                    <label for="consent" class="ml-2 text-sm text-gray-700">
+                        I agree to the <a href="#" class="text-blue-600 hover:underline">Terms & Conditions</a>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 px-8 rounded-2xl font-bold text-lg shadow-2xl hover:shadow-3xl hover:-translate-y-1 transition-all transform">
+                    🚀 Create Account
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center">
+            <p class="text-sm text-gray-600">
+                Already have an account? 
+                <a href="{{ url_for('login') }}" class="font-medium text-blue-600 hover:underline">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 🔥 FIXED BRIGHT CAMERA SCRIPT -->
+    <script>
+        let mediaStream = null;
+        let capturedImageData = null;
+        let animationFrameId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Start Camera - OPTIMIZED
+            document.getElementById('startCamera').addEventListener('click', async function() {
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            facingMode: 'user',
+                            frameRate: { ideal: 30 }
+                        } 
+                    });
+                    
+                    const video = document.getElementById('videoPreview');
+                    video.srcObject = mediaStream;
+                    video.classList.remove('hidden');
+                    document.getElementById('cameraControls').classList.add('hidden');
+                    
+                    video.addEventListener('loadedmetadata', () => {
+                        startLivelinessDetection();
+                    }, { once: true });
+                    
+                } catch(err) {
+                    console.error('Camera error:', err);
+                    alert('❌ Camera access denied. Please:\n1. Allow camera permission\n2. Face bright light source');
+                }
+            });
+
+            // 2. ENHANCED Liveliness + Brightness
+            function startLivelinessDetection() {
+                const video = document.getElementById('videoPreview');
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 300;
+                const ctx = canvas.getContext('2d');
+                
+                let prevPixels = null;
+                let motionCount = 0;
+                let startTime = Date.now();
+
+                function detectLiveliness() {
+                    if (!video.videoWidth || video.readyState !== 4) {
+                        animationFrameId = requestAnimationFrame(detectLiveliness);
+                        return;
+                    }
+                    
+                    // 🔥 BRIGHTNESS BOOST FOR PREVIEW
+                    ctx.drawImage(video, 0, 0, 400, 300);
+                    let imageData = ctx.getImageData(0, 0, 400, 300);
+                    let data = imageData.data;
+                    
+                    // Apply brightness + contrast
+                    for (let i = 0; i < data.length; i += 4) {
+                        data[i] = Math.min(255, data[i] * 1.3 + 40);   // Red
+                        data[i+1] = Math.min(255, data[i+1] * 1.3 + 40); // Green  
+                        data[i+2] = Math.min(255, data[i+2] * 1.3 + 40); // Blue
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    
+                    const currentPixels = ctx.getImageData(0, 0, 400, 300).data;
+                    
+                    // Motion detection
+                    let motion = 0;
+                    if (prevPixels) {
+                        for (let i = 0; i < currentPixels.length; i += 4) {
+                            const diff = Math.abs(currentPixels[i] - prevPixels[i]) +
+                                       Math.abs(currentPixels[i+1] - prevPixels[i+1]) +
+                                       Math.abs(currentPixels[i+2] - prevPixels[i+2]);
+                            if (diff > 75) motion++;
+                        }
+                    }
+                    
+                    prevPixels = new Uint8ClampedArray(currentPixels);
+                    motionCount += motion;
+                    
+                    // Auto-capture after 5s + motion
+                    if (Date.now() - startTime > 5000 && motionCount > 4000) {
+                        document.getElementById('livelinessScore').textContent = '✅ Liveliness OK - Capturing...';
+                        document.getElementById('livelinessScore').classList.remove('hidden');
+                        document.getElementById('livelinessCheck').value = 'true';
+                        setTimeout(capturePhoto, 1000);
+                        return;
+                    }
+                    
+                    animationFrameId = requestAnimationFrame(detectLiveliness);
+                }
+                
+                detectLiveliness();
+            }
+
+            // 3. HIGH-QUALITY CAPTURE
+            function capturePhoto() {
+                const video = document.getElementById('videoPreview');
+                const canvas = document.createElement('canvas');
+                
+                canvas.width = 1024;
+                canvas.height = 768;
+                const ctx = canvas.getContext('2d');
+                
+                ctx.drawImage(video, 0, 0, 1024, 768);
+                
+                // 🔥 MAX BRIGHTNESS FOR FINAL PHOTO
+                let imageData = ctx.getImageData(0, 0, 1024, 768);
+                let data = imageData.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    data[i] = Math.min(255, data[i] * 1.4 + 50);   // Extra bright
+                    data[i+1] = Math.min(255, data[i+1] * 1.4 + 50);
+                    data[i+2] = Math.min(255, data[i+2] * 1.4 + 50);
+                }
+                ctx.putImageData(imageData, 0, 0);
+                
+                capturedImageData = canvas.toDataURL('image/jpeg', 0.95);
+                
+                document.getElementById('capturedImg').src = capturedImageData;
+                document.getElementById('capturedPhoto').classList.remove('hidden');
+                document.getElementById('videoPreview').classList.add('hidden');
+                
+                if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            }
+
+            // 4. Event Listeners
+            document.getElementById('retakePhoto').addEventListener('click', function() {
+                document.getElementById('capturedPhoto').classList.add('hidden');
+                document.getElementById('cameraControls').classList.remove('hidden');
+                document.getElementById('livelinessScore').classList.add('hidden');
+                document.getElementById('livelinessCheck').value = 'false';
+                capturedImageData = null;
+                if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+            });
+
+            document.getElementById('usePhoto').addEventListener('click', function() {
+                if (capturedImageData) {
+                    document.getElementById('profileImageData').value = capturedImageData;
+                }
+            });
+
+            // 5. Form validation
+            document.getElementById('signupForm').addEventListener('submit', function(e) {
+                const nin = document.querySelector('input[name="nin"]').value;
+                const photoData = document.getElementById('profileImageData').value;
+                const liveliness = document.getElementById('livelinessCheck').value;
+                const pass1 = document.querySelector('input[name="password"]').value;
+                const pass2 = document.querySelector('input[name="confirm_password"]').value;
+                
+                if (nin.length !== 11 || !/^\d{11}$/.test(nin)) {
+                    e.preventDefault();
+                    alert('NIN must be exactly 11 digits');
+                    return false;
+                }
+                
+                if (!photoData) {
+                    e.preventDefault();
+                    alert('Please capture a live photo first!');
+                    return false;
+                }
+                
+                if (liveliness !== 'true') {
+                    e.preventDefault();
+                    alert('Move your head slightly for liveliness verification!');
+                    return false;
+                }
+                
+                if (pass1 !== pass2 || pass1.length < 6) {
+                    e.preventDefault();
+                    alert('Password must be 6+ characters and match confirmation!');
+                    return false;
+                }
+            });
+        });
+        // ✅ AUTO-FORMAT NIGERIA PHONE
+document.getElementById('phoneInput').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, ''); // Only digits
+    
+    // Limit to 10 digits
+    if (value.length > 10) value = value.slice(0, 10);
+    
+    // Valid prefixes feedback
+    const validPrefixes = ['70', '80', '90', '91', '81'];
+    const prefix = value.slice(0, 2);
+    const isValidPrefix = validPrefixes.includes(prefix);
+    
+    e.target.style.borderColor = isValidPrefix ? '#10b981' : '#ef4444';
+    e.target.style.backgroundImage = isValidPrefix ? 
+        "url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzEwYjk4MSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMmwzLjA5IDYuMjZMIDIyIDkuMjdsLTUgNC44NyAxLjE4IDYuODhMMTIgMTcuNzdsLTYuMTggMy4yNUw3IDE0LjE0IDIgOS4yN2w2LjkxLTEuMDFMMTIgMnoiLz48L3N2Zz4=')" : 
+        "none";
+    
+    // Set full international format
+    if (value.length === 10) {
+        document.getElementById('fullPhone').value = '+234' + value;
+        e.target.style.backgroundColor = '#ecfdf5';
+    }
+});
+
+// Form validation
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+    const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
+    const validPrefixes = ['70', '80', '90', '91', '81'];
+    
+    if (phone.length !== 10 || !validPrefixes.includes(phone.slice(0, 2))) {
+        e.preventDefault();
+        alert('❌ Phone must be 10 digits starting with 70/80/90/91/81');
+        return false;
+    }
+    
+    if (!document.getElementById('fullPhone').value) {
+        e.preventDefault();
+        alert('❌ Invalid phone format');
+        return false;
+    }
+});
+
+    </script>
+</body>
+</html>
